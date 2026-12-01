@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://storieon.com/contracts/request-assertion-v1.schema.json",
+  "title": "CN to Storieon request assertion payload v1",
+  "$comment": "JWS header: typ cn-request+jwt, alg ES256 or EdDSA, kid from CN's published key set; no other header parameter. Sent as Authorization: Bearer on /internal/cn/v1/*. Verify the signature, typ, alg, kid, iss, exp <= iat + 60, the time with 30 s skew, the scope per route, the request binding and the jti (one use).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["iss", "aud", "sub", "scope", "jti", "iat", "nbf", "exp", "http_method", "http_path", "body_sha256"],
+  "properties": {
+    "iss": { "type": "string", "minLength": 1 },
+    "aud": { "const": "storieon-internal" },
+    "sub": { "type": "string", "minLength": 1, "description": "The calling CN service, e.g. cn-panel." },
+    "scope": { "type": "string", "pattern": "^[\x21\x23-\x5B\x5D-\x7E]+( [\x21\x23-\x5B\x5D-\x7E]+)*$", "description": "Space-separated; each route names the one scope it needs, e.g. payments:intent or ledger:post." },
+    "jti": { "type": "string", "minLength": 1 },
+    "iat": { "type": "integer", "minimum": 0 },
+    "nbf": { "type": "integer", "minimum": 0 },
+    "exp": { "type": "integer", "minimum": 0 },
+    "http_method": { "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"] },
+    "http_path": { "type": "string", "pattern": "^/internal/cn/v1/[^?#]+$" },
+    "body_sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+    "idempotency_key": { "type": "string", "minLength": 1 }
+  },
+  "allOf": [
+    {
+      "if": { "properties": { "http_method": { "const": "GET" } }, "required": ["http_method"] },
+      "then": { "properties": { "idempotency_key": false, "body_sha256": { "const": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855" } } },
+      "else": { "required": ["idempotency_key"] }
+    }
+  ]
+}

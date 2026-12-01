@@ -1,0 +1,24 @@
+{
+  "iss": "https://login.storieon.example",
+  "aud": "cn-api",
+  "sub": "cn_subject_example_01",
+  "azp": "cn_storieon_prod",
+  "act": {
+    "iss": "https://login.storieon.example",
+    "sub": "service_storieon_domain_bff"
+  },
+  "site_id": "site_demo_01",
+  "site_revision": "8",
+  "assignment_generation": 3,
+  "access_epoch": 4,
+  "mandate_id": "mandate_demo_01",
+  "mandate_revision": 2,
+  "scope": "domains:read",
+  "iat": 1796126400,
+  "nbf": 1796126400,
+  "exp": 1796126460,
+  "jti": "assertion_get_example_02",
+  "http_method": "GET",
+  "http_path": "/internal/v1/storieon/domain-orders/order_demo_01",
+  "body_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
